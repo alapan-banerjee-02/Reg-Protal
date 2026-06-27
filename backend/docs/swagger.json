@@ -1,0 +1,314 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Employee Registration Portal API",
+    "description": "API endpoints for managing employees and admin authentication in the portal.",
+    "version": "1.0.0"
+  },
+  "host": "localhost:8080",
+  "basePath": "/api",
+  "schemes": [
+    "http"
+  ],
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "description": "JWT token authorization header. Provide as: Bearer <your_jwt_token>"
+    }
+  },
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Admin login",
+        "description": "Authenticates the admin and returns a JWT token",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LoginRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful login",
+            "schema": {
+              "$ref": "#/definitions/LoginResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid payload format"
+          },
+          "401": {
+            "description": "Unauthorized credentials"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Admin logout",
+        "description": "Invalidates session and records audit trail log",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful logout"
+          },
+          "401": {
+            "description": "Missing or invalid authorization token"
+          }
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Retrieve dashboard summary stats",
+        "description": "Fetches active/inactive counts, department counts, recent additions, and audit trails",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dashboard statistics loaded successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/employees": {
+      "get": {
+        "tags": ["Employee"],
+        "summary": "Search and paginate employees",
+        "description": "Retrieve active list of employees with query-based filter limits",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "default": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "default": 10
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "description": "Matches name, email, or employee ID"
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "type": "string",
+            "enum": ["Active", "Inactive"]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Employee page retrieved"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Employee"],
+        "summary": "Create new employee",
+        "description": "Registers a new employee and auto-generates a unique Employee ID",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EmployeeInput"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Employee registered successfully"
+          },
+          "400": {
+            "description": "Validation error or duplicate email"
+          }
+        }
+      }
+    },
+    "/employees/{id}": {
+      "get": {
+        "tags": ["Employee"],
+        "summary": "Fetch employee profile details",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns matching employee"
+          },
+          "404": {
+            "description": "Employee not found"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Employee"],
+        "summary": "Edit employee profile",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EmployeeInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Employee updated successfully"
+          },
+          "400": {
+            "description": "Validation issue or email collision"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Employee"],
+        "summary": "Remove employee profile",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Employee removed"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "LoginRequest": {
+      "type": "object",
+      "required": ["email", "password"],
+      "properties": {
+        "email": {
+          "type": "string",
+          "example": "admin@company.com"
+        },
+        "password": {
+          "type": "string",
+          "example": "admin123"
+        }
+      }
+    },
+    "LoginResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "integer" },
+            "username": { "type": "string" },
+            "email": { "type": "string" }
+          }
+        }
+      }
+    },
+    "EmployeeInput": {
+      "type": "object",
+      "required": [
+        "first_name",
+        "last_name",
+        "email",
+        "mobile_number",
+        "date_of_birth",
+        "gender",
+        "department",
+        "designation",
+        "joining_date",
+        "salary",
+        "address"
+      ],
+      "properties": {
+        "first_name": { "type": "string", "example": "John" },
+        "last_name": { "type": "string", "example": "Doe" },
+        "email": { "type": "string", "example": "john.doe@company.com" },
+        "mobile_number": { "type": "string", "example": "1234567890" },
+        "date_of_birth": { "type": "string", "example": "1990-05-12" },
+        "gender": { "type": "string", "example": "Male" },
+        "department": { "type": "string", "example": "Engineering" },
+        "designation": { "type": "string", "example": "Software Engineer" },
+        "joining_date": { "type": "string", "example": "2022-01-15" },
+        "salary": { "type": "number", "example": 75000 },
+        "address": { "type": "string", "example": "123 Main St, New York, NY" },
+        "status": { "type": "string", "example": "Active", "enum": ["Active", "Inactive"] }
+      }
+    }
+  }
+}
