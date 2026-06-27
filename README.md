@@ -94,7 +94,7 @@ Ensure you have [Docker Desktop](https://www.docker.com/products/docker-desktop/
 2. Verify environmental variables in `.env` match your local MySQL configuration.
 3. Start the server (dependencies will install automatically):
    ```bash
-   go run main.go
+   go run .
    ```
 4. The backend API will start on port `8080`.
 
